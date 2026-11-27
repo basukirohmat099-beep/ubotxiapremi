@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UBOT XIA PREM — Premium Telegram Userbot Manager</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple-900: #2D0A4E;
+    --purple-800: #3D1361;
+    --purple-700: #4C1D95;
+    --purple-600: #6D28D9;
+    --purple-500: #7C3AED;
+    --purple-400: #9D4EDD;
+    --purple-300: #C77DFF;
+    --red-700: #8B0000;
+    --red-600: #B91C1C;
+    --red-500: #DC143C;
+    --red-400: #FF1744;
+    --red-300: #FF6B6B;
+    --gold: #FFD700;
+    --bg-deep: #0A0014;
+    --bg-card: rgba(45, 10, 78, 0.4);
+    --border: rgba(157, 78, 221, 0.25);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg-deep);
+    color: #EDE9FE;
+    margin: 0;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  .font-display { font-family: 'Playfair Display', serif; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Animated background */
+  .bg-aurora {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(124, 58, 237, 0.25), transparent 50%),
+      radial-gradient(ellipse 60% 40% at 80% 60%, rgba(220, 20, 60, 0.18), transparent 50%),
+      radial-gradient(ellipse 50% 50% at 20% 80%, rgba(157, 78, 221, 0.15), transparent 50%),
+      var(--bg-deep);
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -1;
+    background-image:
+      linear-gradient(rgba(157, 78, 221, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(157, 78, 221, 0.06) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 80%);
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(220, 20, 60, 0.04));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  .glass-hover {
+    transition: all .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .glass-hover:hover {
+    transform: translateY(-6px);
+    border-color: rgba(220, 20, 60, 0.5);
+    box-shadow: 0 20px 60px -20px rgba(220, 20, 60, 0.4),
+                0 0 0 1px rgba(220, 20, 60, 0.15);
+  }
+
+  /* Glow text */
+  .glow-purple {
+    text-shadow: 0 0 30px rgba(157, 78, 221, 0.7), 0 0 60px rgba(124, 58, 237, 0.4);
+  }
+  .glow-red {
+    text-shadow: 0 0 30px rgba(255, 23, 68, 0.7), 0 0 60px rgba(220, 20, 60, 0.4);
+  }
+
+  /* Gradient text */
+  .grad-pr {
+    background: linear-gradient(135deg, #C77DFF 0%, #FF1744 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .grad-purple {
+    background: linear-gradient(135deg, #9D4EDD 0%, #C77DFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple-600), var(--red-500));
+    color: white;
+    padding: 14px 32px;
+    border-radius: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .3s ease;
+    box-shadow: 0 10px 30px -10px rgba(124, 58, 237, 0.6);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 14px 40px -10px rgba(220, 20, 60, 0.7);
+  }
+  .btn-ghost {
+    background: rgba(157, 78, 221, 0.08);
+    color: #C77DFF;
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    transition: all .3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-ghost:hover {
+    border-color: var(--red-400);
+    color: var(--red-300);
+    background: rgba(220, 20, 60, 0.08);
+  }
+
+  /* Section title */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .section-sub {
+    text-align: center;
+    color: rgba(199, 125, 255, 0.7);
+    font-size: 1.05rem;
+    margin-bottom: 56px;
+    letter-spacing: 0.5px;
+  }
+  .section-divider {
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--purple-500), var(--red-500));
+    border-radius: 2px;
+    margin: 0 auto 24px;
+  }
+
+  /* Hero animations */
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(2deg); }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 60px rgba(124, 58, 237, 0.4), 0 0 100px rgba(220, 20, 60, 0.2); }
+    50% { box-shadow: 0 0 80px rgba(124, 58, 237, 0.7), 0 0 140px rgba(220, 20, 60, 0.4); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  .animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
+  .reveal { opacity: 0; transform: translateY(40px); transition: all .8s cubic-bezier(.2,.8,.2,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .badge-purple { background: rgba(124, 58, 237, 0.2); color: #C77DFF; border: 1px solid rgba(124, 58, 237, 0.4); }
+  .badge-red { background: rgba(220, 20, 60, 0.2); color: #FF6B6B; border: 1px solid rgba(220, 20, 60, 0.4); }
+  .badge-gold { background: rgba(255, 215, 0, 0.15); color: var(--gold); border: 1px solid rgba(255, 215, 0, 0.4); }
+
+  /* Feature card */
+  .feat-card {
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(45, 10, 78, 0.5), rgba(15, 5, 30, 0.3));
+    border: 1px solid rgba(157, 78, 221, 0.18);
+    transition: all .35s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .feat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--purple-500), var(--red-500));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s ease;
+  }
+  .feat-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(220, 20, 60, 0.4);
+    box-shadow: 0 20px 50px -20px rgba(124, 58, 237, 0.5);
+  }
+  .feat-card:hover::before { transform: scaleX(1); }
+  .feat-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(220, 20, 60, 0.2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+
+  /* Price card */
+  .price-card {
+    padding: 28px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(45, 10, 78, 0.6), rgba(15, 5, 30, 0.4));
+    border: 1px solid rgba(157, 78, 221, 0.2);
+    transition: all .35s ease;
+    position: relative;
+  }
+  .price-card.featured {
+    border-color: var(--red-500);
+    background: linear-gradient(160deg, rgba(139, 0, 0, 0.25), rgba(45, 10, 78, 0.6));
+    transform: scale(1.04);
+  }
+  .price-card:hover { transform: translateY(-4px); border-color: var(--purple-400); }
+  .price-card.featured:hover { transform: translateY(-4px) scale(1.04); }
+  .price-tag {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #C77DFF, #FF1744);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Code block */
+  .code-block {
+    background: rgba(10, 0, 20, 0.7);
+    border: 1px solid rgba(157, 78, 221, 0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #EDE9FE;
+    overflow-x: auto;
+    position: relative;
+  }
+  .code-block::before {
+    content: '● ● ●';
+    position: absolute;
+    top: 8px; left: 14px;
+    color: rgba(220, 20, 60, 0.5);
+    font-size: 10px;
+    letter-spacing: 4px;
+  }
+  .code-block pre { margin-top: 12px; margin-bottom: 0; }
+
+  /* Nav */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    background: rgba(10, 0, 20, 0.7);
+    border-bottom: 1px solid var(--border);
+    transition: all .3s ease;
+  }
+  .nav-link {
+    color: rgba(237, 233, 254, 0.7);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color .25s;
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+  .nav-link:hover { color: var(--red-300); background: rgba(220, 20, 60, 0.08); }
+
+  /* Stat number */
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* Group card */
+  .group-card {
+    padding: 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(220, 20, 60, 0.05));
+    border: 1px solid rgba(157, 78, 221, 0.2);
+    transition: all .3s;
+  }
+  .group-card:hover { border-color: var(--red-400); transform: translateY(-2px); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--purple-600), var(--red-500)); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--purple-500), var(--red-400)); }
+
+  /* Decorative orb */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-aurora"></div>
+<div class="bg-grid"></div>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-display font-black text-white text-lg shadow-lg group-hover:scale-110 transition">X</div>
+      <div>
+        <div class="font-display font-black text-lg leading-none grad-pr">UBOT XIA PREM</div>
+        <div class="text-[10px] tracking-widest text-purple-300/60 uppercase">Premium Userbot Manager</div>
+      </div>
+    </a>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="#features" class="nav-link">Fitur</a>
+      <a href="#pricing" class="nav-link">Harga</a>
+      <a href="#groups" class="nav-link">Grup</a>
+      <a href="#build" class="nav-link">Build APK</a>
+      <a href="#commands" class="nav-link">Command</a>
+      <a href="#setup" class="nav-link">Setup</a>
+      <a href="#troubleshoot" class="nav-link">Troubleshoot</a>
+    </div>
+    <a href="https://t.me/ubotxiaprem" target="_blank" rel="noopener" class="btn-primary text-sm py-2 px-4">
+      <span>🚀 Mulai Pakai</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="top" class="relative min-h-screen flex items-center justify-center pt-20 pb-12 overflow-hidden">
+  <div class="orb w-96 h-96 bg-purple-700 -top-20 -left-20 opacity-30"></div>
+  <div class="orb w-96 h-96 bg-red-600 -bottom-20 -right-20 opacity-20"></div>
+  <div class="max-w-6xl mx-auto px-6 text-center relative z-10">
+    <div class="inline-flex items-center gap-2 badge badge-gold mb-8 animate-float">
+      <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+      Premium Edition · 2026
+    </div>
+    <h1 class="font-display font-black leading-[0.95] mb-6" style="font-size: clamp(3rem, 9vw, 7rem);">
+      <span class="grad-purple glow-purple">UBOT</span><br>
+      <span class="grad-pr glow-red">XIA PREM</span>
+    </h1>
+    <p class="text-xl md:text-2xl text-purple-100/80 max-w-3xl mx-auto mb-10 font-light">
+      Bot Telegram Userbot Manager paling lengkap — <span class="grad-pr font-semibold">300+ command</span>,
+      sistem role berjenjang, Rich Message di semua menu, Build APK Flutter via GitHub,
+      Jadwal Sholat realtime, Shop & PPOB terintegrasi.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-4 mb-16">
+      <a href="https://t.me/ubotxiaprem?start=mainmenu" target="_blank" rel="noopener" class="btn-primary text-base animate-pulse-glow">
+        <span>⚡ Mulai Sekarang</span>
+      </a>
+      <a href="#features" class="btn-ghost text-base">
+        <span>📋 Lihat Fitur</span>
+      </a>
+      <a href="https://t.me/+07mSBETbBrs5NjI9" target="_blank" rel="noopener" class="btn-ghost text-base">
+        <span>👥 Join Grup</span>
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+      <div class="glass p-6 glass-hover">
+        <div class="stat-num grad-pr">300+</div>
+        <div class="text-xs uppercase tracking-widest text-purple-300/70 mt-2">Command Tersedia</div>
+      </div>
+      <div class="glass p-6 glass-hover">
+        <div class="stat-num grad-pr">63</div>
+        <div class="text-xs uppercase tracking-widest text-purple-300/70 mt-2">Plugin Modul</div>
+      </div>
+      <div class="glass p-6 glass-hover">
+        <div class="stat-num grad-pr">20+</div>
+        <div class="text-xs uppercase tracking-widest text-purple-300/70 mt-2">Kategori Fitur</div>
+      </div>
+      <div class="glass p-6 glass-hover">
+        <div class="stat-num grad-pr">7</div>
+        <div class="text-xs uppercase tracking-widest text-purple-300/70 mt-2">Tingkat Role</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-24 px-6 relative">
+  <div class="max-w-7xl mx-auto">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Fitur Lengkap</span></h2>
+    <p class="section-sub">Semua yang kamu butuhkan untuk kelola userbot, transaksi, dan komunitas</p>
+
+    <!-- Featured (new) features -->
+    <div class="grid md:grid-cols-3 gap-6 mb-16">
+      <div class="feat-card reveal">
+        <div class="feat-icon">🏗️</div>
+        <div class="flex items-center gap-2 mb-2">
+          <h3 class="font-bold text-lg text-white">Build APK Flutter</h3>
+          <span class="badge badge-red">NEW</span>
+        </div>
+        <p class="text-sm text-purple-100/70 mb-4">Trigger build APK Flutter langsung dari userbot via GitHub Actions. Maksimal 5 server GitHub, round-robin otomatis, polling cerdas 4× untuk run ID.</p>
+        <div class="text-xs font-mono text-purple-300/60">.addgithub · .buildapk · .buildstatus · .buildlog</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🕌</div>
+        <div class="flex items-center gap-2 mb-2">
+          <h3 class="font-bold text-lg text-white">Jadwal Sholat Realtime</h3>
+          <span class="badge badge-red">NEW</span>
+        </div>
+        <p class="text-sm text-purple-100/70 mb-4">Pengingat waktu sholat otomatis untuk 518 kota/kabupaten Indonesia. Auto-broadcast ke semua grup terdaftar, tiap grup bisa beda kota.</p>
+        <div class="text-xs font-mono text-purple-300/60">.addgrup · .setsholat · .sholat · .carikota</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🛒</div>
+        <div class="flex items-center gap-2 mb-2">
+          <h3 class="font-bold text-lg text-white">Shop & AddProduk</h3>
+          <span class="badge badge-red">NEW</span>
+        </div>
+        <p class="text-sm text-purple-100/70 mb-4">Toko produk pribadi per owner. Tambah produk dengan harga auto-parse (25rb / 1.5jt), stok unlimited, kategori, media foto.</p>
+        <div class="text-xs font-mono text-purple-300/60">.addproduk · .shop · .editproduk · .listproduk</div>
+      </div>
+    </div>
+
+    <!-- Category grid -->
+    <h3 class="text-center text-xl font-display font-bold mb-8 grad-purple">Kategori Plugin (20+ kategori)</h3>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">🤖</div>
+        <h4 class="font-bold mb-1">AI</h4>
+        <p class="text-xs text-purple-100/60">7 modul — chat AI, image gen, web search</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🛠️</div>
+        <h4 class="font-bold mb-1">Tools</h4>
+        <p class="text-xs text-purple-100/60">Build APK, GitHub server, utilitas teknis</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🕌</div>
+        <h4 class="font-bold mb-1">Islami</h4>
+        <p class="text-xs text-purple-100/60">Jadwal sholat, cari kota, auto-broadcast grup</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">📥</div>
+        <h4 class="font-bold mb-1">Downloader</h4>
+        <p class="text-xs text-purple-100/60">5 modul — Instagram, TikTok, YouTube, dll</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎨</div>
+        <h4 class="font-bold mb-1">Animasi</h4>
+        <p class="text-xs text-purple-100/60">5 modul — animasi teks, sticker bergerak</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🔤</div>
+        <h4 class="font-bold mb-1">Fonts</h4>
+        <p class="text-xs text-purple-100/60">4 modul — gaya font kreatif</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎮</div>
+        <h4 class="font-bold mb-1">Fun & Game</h4>
+        <p class="text-xs text-purple-100/60">9+ modul — game party, tebak, undian</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">💸</div>
+        <h4 class="font-bold mb-1">Transaksi</h4>
+        <p class="text-xs text-purple-100/60">Shop, struk invoice, share testimoni</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">💰</div>
+        <h4 class="font-bold mb-1">Keuangan</h4>
+        <p class="text-xs text-purple-100/60">6 modul — buku kas, pemasukan, pengeluaran</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">👥</div>
+        <h4 class="font-bold mb-1">Grup</h4>
+        <p class="text-xs text-purple-100/60">6 modul — admin grup, jaga grup, anti-link</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🔄</div>
+        <h4 class="font-bold mb-1">Convert</h4>
+        <p class="text-xs text-purple-100/60">12 modul — konversi format media & teks</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">⚡</div>
+        <h4 class="font-bold mb-1">Utilitas</h4>
+        <p class="text-xs text-purple-100/60">9 modul — tools harian serbaguna</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">📣</div>
+        <h4 class="font-bold mb-1">Promosi</h4>
+        <p class="text-xs text-purple-100/60">16 modul — autopromo, CFD, broadcast</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🔐</div>
+        <h4 class="font-bold mb-1">Encode & Cipher</h4>
+        <p class="text-xs text-purple-100/60">Enkripsi pesan, cipher kreatif</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">📝</div>
+        <h4 class="font-bold mb-1">Note & Bookmark</h4>
+        <p class="text-xs text-purple-100/60">Simpan catatan, akses cepat "get nama"</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎭</div>
+        <h4 class="font-bold mb-1">Role Manager</h4>
+        <p class="text-xs text-purple-100/60">Sistem role berjenjang (Prem → CEO)</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🚫</div>
+        <h4 class="font-bold mb-1">Blacklist</h4>
+        <p class="text-xs text-purple-100/60">3 modul — kelola daftar hitam chat</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">📊</div>
+        <h4 class="font-bold mb-1">Rekap & Counter</h4>
+        <p class="text-xs text-purple-100/60">Statistik transaksi, modal, untung</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎯</div>
+        <h4 class="font-bold mb-1">Filter & Auto Reply</h4>
+        <p class="text-xs text-purple-100/60">6 modul — auto-reply pintar berdasar kata</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">📱</div>
+        <h4 class="font-bold mb-1">Nokos & PPOB</h4>
+        <p class="text-xs text-purple-100/60">Nomor OTP, pulsa, kuota, game, PLN</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="py-24 px-6 relative">
+  <div class="orb w-80 h-80 bg-purple-700 top-1/4 -right-20 opacity-25"></div>
+  <div class="max-w-7xl mx-auto relative">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Daftar Harga</span></h2>
+    <p class="section-sub">Role userbot, paket panel, dan admin panel — semua transparan</p>
+
+    <!-- Role prices -->
+    <h3 class="text-2xl font-display font-bold mb-6 grad-purple">💎 Harga Role Userbot</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
+
+      <div class="price-card">
+        <div class="badge badge-purple mb-3">Coba</div>
+        <h4 class="font-bold text-lg mb-1">Premium 1 Bulan</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Untuk yang mau coba dulu</p>
+        <div class="price-tag">Rp500</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Akses 300+ command</li>
+          <li>✓ 1 bulan masa aktif</li>
+          <li>✓ Bisa di-upgrade kapan saja</li>
+        </ul>
+      </div>
+
+      <div class="price-card featured">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 badge badge-red">POPULER</div>
+        <div class="badge badge-gold mb-3">Permanen</div>
+        <h4 class="font-bold text-lg mb-1">Premium</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Pilihan terbaik pemula</p>
+        <div class="price-tag">Rp1.000</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Akses 300+ command</li>
+          <li>✓ Permanen selamanya</li>
+          <li>✓ Build APK Flutter</li>
+          <li>✓ Shop & AddProduk</li>
+          <li>✓ Jadwal Sholat realtime</li>
+        </ul>
+      </div>
+
+      <div class="price-card">
+        <div class="badge badge-purple mb-3">Bisnis</div>
+        <h4 class="font-bold text-lg mb-1">Reseller</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Mulai jualan userbot</p>
+        <div class="price-tag">Rp1.500</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Semua fitur Premium</li>
+          <li>✓ Bisa add Premium lain</li>
+          <li>✓ Panel kelola user sendiri</li>
+        </ul>
+      </div>
+
+      <div class="price-card">
+        <div class="badge badge-red mb-3">Power</div>
+        <h4 class="font-bold text-lg mb-1">Admin</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Kelola reseller & user</p>
+        <div class="price-tag">Rp2.000</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Bisa add Reseller</li>
+          <li>✓ Akses fitur admin panel</li>
+          <li>✓ Rekap transaksi tingkat atas</li>
+        </ul>
+      </div>
+
+      <div class="price-card">
+        <div class="badge badge-red mb-3">Elite</div>
+        <h4 class="font-bold text-lg mb-1">Owner</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Level tertinggi komunitas</p>
+        <div class="price-tag">Rp2.500</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Bisa add Admin</li>
+          <li>✓ Panel reseller lengkap</li>
+          <li>✓ Akses Pterodactyl API</li>
+        </ul>
+      </div>
+
+      <div class="price-card">
+        <div class="badge badge-gold mb-3">Petinggi</div>
+        <h4 class="font-bold text-lg mb-1">TK</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Tingkat di atas Owner</p>
+        <div class="price-tag">Rp3.000</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Bisa add Owner</li>
+          <li>✓ Prioritas support</li>
+          <li>✓ Akses fitur eksklusif</li>
+        </ul>
+      </div>
+
+      <div class="price-card">
+        <div class="badge badge-gold mb-3">King</div>
+        <h4 class="font-bold text-lg mb-1">CEO</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Hampir setara Pemilik</p>
+        <div class="price-tag">Rp3.500</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Bisa add TK</li>
+          <li>✓ Akses hampir semua fitur</li>
+          <li>✓ Hak kelola komunitas</li>
+        </ul>
+      </div>
+
+      <div class="price-card featured">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 badge badge-red">MAX</div>
+        <div class="badge badge-gold mb-3">Ultimate</div>
+        <h4 class="font-bold text-lg mb-1">Allrole</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Semua role dalam 1 paket</p>
+        <div class="price-tag">Rp5.000</div>
+        <ul class="text-sm text-purple-100/70 mt-4 space-y-1">
+          <li>✓ Semua role sekaligus</li>
+          <li>✓ Bisa add CEO</li>
+          <li>✓ Full akses tanpa batas</li>
+          <li>✓ Prioritas tertinggi</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Panel prices -->
+    <h3 class="text-2xl font-display font-bold mb-6 grad-purple">🖥️ Paket Panel Pterodactyl</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
+      <div class="price-card">
+        <div class="badge badge-gold mb-3">GRATIS</div>
+        <h4 class="font-bold mb-1">Panel 1GB — 9GB</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Panel hosting gratis</p>
+        <div class="price-tag">GRATIS</div>
+        <p class="text-sm text-purple-100/70 mt-4">Semua paket RAM 1-9GB: <b>gratis</b> selamanya.</p>
+      </div>
+      <div class="price-card">
+        <div class="badge badge-gold mb-3">GRATIS</div>
+        <h4 class="font-bold mb-1">Panel Unlimited RAM</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Tanpa batas RAM</p>
+        <div class="price-tag">GRATIS</div>
+        <p class="text-sm text-purple-100/70 mt-4">Panel dengan RAM unlimited: <b>gratis</b>.</p>
+      </div>
+      <div class="price-card">
+        <div class="badge badge-purple mb-3">Admin Panel</div>
+        <h4 class="font-bold mb-1">Panel Admin</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Akses admin panel Pterodactyl</p>
+        <div class="price-tag">Rp2.000</div>
+      </div>
+      <div class="price-card">
+        <div class="badge badge-red mb-3">Max</div>
+        <h4 class="font-bold mb-1">Panel Dev</h4>
+        <p class="text-xs text-purple-100/60 mb-4">Akses developer tertinggi</p>
+        <div class="price-tag">Rp18.000</div>
+      </div>
+    </div>
+
+    <!-- Panel admin table -->
+    <h3 class="text-2xl font-display font-bold mb-6 grad-purple">👑 Harga Admin Panel (Pterodactyl)</h3>
+    <div class="glass p-6 md:p-8 mb-8 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-purple-500/30">
+            <th class="text-left py-3 px-2 font-bold text-purple-200">Paket</th>
+            <th class="text-right py-3 px-2 font-bold text-purple-200">Harga</th>
+            <th class="text-left py-3 px-2 font-bold text-purple-200 pl-6">Keterangan</th>
+          </tr>
+        </thead>
+        <tbody class="text-purple-100/80">
+          <tr class="border-b border-purple-500/10 hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_admin</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp2.000</td>
+            <td class="py-3 px-6">Akses admin dasar</td>
+          </tr>
+          <tr class="border-b border-purple-500/10 hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_pt</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp6.000</td>
+            <td class="py-3 px-6">Akses petinggi</td>
+          </tr>
+          <tr class="border-b border-purple-500/10 hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_tk</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp10.000</td>
+            <td class="py-3 px-6">Akses TK</td>
+          </tr>
+          <tr class="border-b border-purple-500/10 hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_owner</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp10.000</td>
+            <td class="py-3 px-6">Akses owner panel</td>
+          </tr>
+          <tr class="border-b border-purple-500/10 hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_staff</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp14.000</td>
+            <td class="py-3 px-6">Akses staff</td>
+          </tr>
+          <tr class="border-b border-purple-500/10 hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_ceo</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp16.000</td>
+            <td class="py-3 px-6">Akses CEO</td>
+          </tr>
+          <tr class="hover:bg-purple-500/5">
+            <td class="py-3 px-2 font-mono">paneladm_dev</td>
+            <td class="py-3 px-2 text-right font-bold text-red-300">Rp18.000</td>
+            <td class="py-3 px-6">Akses developer (tertinggi)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Upgrade info -->
+    <div class="glass p-6 md:p-8">
+      <h4 class="font-bold text-lg mb-3 grad-purple">⬆️ Upgrade Role</h4>
+      <p class="text-purple-100/70 text-sm">
+        Upgrade dari role A ke role B cukup bayar selisih harga. Default selisih: <b class="text-red-300">Rp1.000</b> per tingkat.
+        Bisa juga di-set manual per pasangan role di file <code class="font-mono text-purple-300">harga.env</code>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- GROUPS -->
+<section id="groups" class="py-24 px-6 relative">
+  <div class="max-w-5xl mx-auto">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Grup & Komunitas</span></h2>
+    <p class="section-sub">Bergabung dengan komunitas UBOT XIA PREM</p>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      <a href="https://t.me/+07mSBETbBrs5NjI9" target="_blank" rel="noopener" class="group-card block">
+        <div class="flex items-start justify-between mb-2">
+          <div class="feat-icon">👥</div>
+          <span class="badge badge-purple">Grup Utama</span>
+        </div>
+        <h4 class="font-bold text-lg mb-1">Grup UBOT XIA PREM</h4>
+        <p class="text-sm text-purple-100/60 mb-3">Diskusi, update, dan bantuan dari komunitas.</p>
+        <div class="text-xs font-mono text-purple-300/60 truncate">t.me/+07mSBETbBrs5NjI9</div>
+      </a>
+
+      <a href="https://t.me/fanxisstore" target="_blank" rel="noopener" class="group-card block">
+        <div class="flex items-start justify-between mb-2">
+          <div class="feat-icon">📢</div>
+          <span class="badge badge-red">Channel</span>
+        </div>
+        <h4 class="font-bold text-lg mb-1">Channel Info & Promo</h4>
+        <p class="text-sm text-purple-100/60 mb-3">Info promo, update fitur, pengumuman penting.</p>
+        <div class="text-xs font-mono text-purple-300/60 truncate">t.me/fanxisstore</div>
+      </a>
+
+      <a href="https://t.me/+07mSBETbBrs5NjI9" target="_blank" rel="noopener" class="group-card block">
+        <div class="flex items-start justify-between mb-2">
+          <div class="feat-icon">💎</div>
+          <span class="badge badge-gold">VIP</span>
+        </div>
+        <h4 class="font-bold text-lg mb-1">Group Khusus Pembeli</h4>
+        <p class="text-sm text-purple-100/60 mb-3">Akses VIP untuk yang sudah beli role. Bonus & tips eksklusif.</p>
+        <div class="text-xs font-mono text-purple-300/60 truncate">t.me/+07mSBETbBrs5NjI9</div>
+      </a>
+
+      <a href="https://t.me/ubotxiaprem?start=mainmenu" target="_blank" rel="noopener" class="group-card block">
+        <div class="flex items-start justify-between mb-2">
+          <div class="feat-icon">🤖</div>
+          <span class="badge badge-purple">Bot</span>
+        </div>
+        <h4 class="font-bold text-lg mb-1">Bot Manager UBOT XIA PREM</h4>
+        <p class="text-sm text-purple-100/60 mb-3">PM langsung bot untuk /start, beli role, kelola userbot.</p>
+        <div class="text-xs font-mono text-purple-300/60 truncate">t.me/ubotxiaprem?start=mainmenu</div>
+      </a>
+    </div>
+
+    <!-- Manager group -->
+    <div class="glass p-6 mt-6">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="badge badge-red">Manager Group</span>
+        <h4 class="font-bold">Grup tempat bot merespon command</h4>
+      </div>
+      <p class="text-sm text-purple-100/60">Bot merespon <code class="font-mono text-purple-300">/start</code> dan command lain di PV dan di grup yang ID-nya terdaftar di <code class="font-mono text-purple-300">MANAGER_GROUP_IDS</code> (xia.js).</p>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD APK -->
+<section id="build" class="py-24 px-6 relative">
+  <div class="orb w-80 h-80 bg-red-600 top-1/3 -left-20 opacity-20"></div>
+  <div class="max-w-5xl mx-auto relative">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Build APK Flutter</span></h2>
+    <p class="section-sub">Trigger build Flutter via GitHub Actions langsung dari userbot</p>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+      <div class="feat-card">
+        <div class="feat-icon">🏗️</div>
+        <h3 class="font-bold text-lg mb-2">Cara Kerja</h3>
+        <ol class="text-sm text-purple-100/70 space-y-2 list-decimal list-inside">
+          <li>Daftarkan maksimal 5 server GitHub (PAT + repo + workflow)</li>
+          <li>Ketik <code class="font-mono text-purple-300">.buildapk [app_name]</code></li>
+          <li>Bot pilih server berikutnya (round-robin)</li>
+          <li>Trigger <code class="font-mono text-purple-300">workflow_dispatch</code> via GitHub API</li>
+          <li>Poll 4× (3 detik interval) untuk nemuin run ID baru</li>
+          <li>Kirim pesan balasan dengan tombol "Buka di GitHub"</li>
+          <li>Cek status: <code class="font-mono text-purple-300">.buildstatus</code></li>
+          <li>Lihat log + artifact: <code class="font-mono text-purple-300">.buildlog &lt;run_id&gt;</code></li>
+        </ol>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">⚙️</div>
+        <h3 class="font-bold text-lg mb-2">Workflow Flutter Minimum</h3>
+        <div class="code-block mt-3">
+<pre>name: Build APK
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:  { required: false, default: "xia_app" }
+      requester: { required: false, default: "" }
+      note:      { required: false, default: "" }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 'stable' }
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-release
+          path: build/app/outputs/flutter-apk/*.apk</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass p-6">
+      <h4 class="font-bold mb-3 grad-purple">📋 Command Build APK</h4>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <div class="font-mono text-purple-300/90">.addgithub label | token | owner | repo | workflow.yml | branch</div>
+        <div class="text-purple-100/60">Daftarkan 1 server GitHub (slot 1-5)</div>
+        <div class="font-mono text-purple-300/90">.listgithub</div>
+        <div class="text-purple-100/60">Daftar server terdaftar (token disamarkan)</div>
+        <div class="font-mono text-purple-300/90">.delgithub &lt;slot|label&gt;</div>
+        <div class="text-purple-100/60">Hapus server</div>
+        <div class="font-mono text-purple-300/90">.editgithub &lt;slot|label&gt; | field=value</div>
+        <div class="text-purple-100/60">Edit field server</div>
+        <div class="font-mono text-purple-300/90">.buildapk [app_name] [note]</div>
+        <div class="text-purple-100/60">Trigger build (boleh reply pesan)</div>
+        <div class="font-mono text-purple-300/90">.buildstatus [slot|run_id]</div>
+        <div class="text-purple-100/60">Cek status build</div>
+        <div class="font-mono text-purple-300/90">.buildlog &lt;run_id&gt;</div>
+        <div class="text-purple-100/60">Lihat ringkasan log + artifact</div>
+      </div>
+      <p class="text-xs text-purple-100/50 mt-4">
+        <b>GitHub PAT butuh scope:</b> <code class="font-mono">repo</code> (+ <code class="font-mono">workflow</code> kalau file workflow belum ada).
+        Buat PAT di <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" class="text-red-300 hover:underline">github.com/settings/tokens</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="commands" class="py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Command Penting</span></h2>
+    <p class="section-sub">Command bot manager (PV) & userbot (di akun sendiri)</p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass p-6">
+        <h3 class="font-bold text-lg mb-4 grad-purple">🤖 Bot Manager (PV bot)</h3>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/start</code><span class="text-purple-100/60">Menu utama</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/connect</code><span class="text-purple-100/60">Sambungkan userbot (OTP)</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/addprem &lt;id&gt; &lt;hari&gt;</code><span class="text-purple-100/60">Tambah Premium</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/addreseller &lt;id&gt; &lt;hari&gt;</code><span class="text-purple-100/60">Tambah Reseller</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/addadmin &lt;id&gt; &lt;hari&gt;</code><span class="text-purple-100/60">Tambah Admin</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/addowner &lt;id&gt; &lt;hari&gt;</code><span class="text-purple-100/60">Tambah Owner</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/addtk &lt;id&gt; &lt;hari&gt;</code><span class="text-purple-100/60">Tambah TK</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/addceo &lt;id&gt; &lt;hari&gt;</code><span class="text-purple-100/60">Tambah CEO</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/dbcheck</code><span class="text-purple-100/60">Cek status database</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/fixrich</code><span class="text-purple-100/60">Reset Rich Message</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">/cekjoin</code><span class="text-purple-100/60">Diagnosa wajib-join</span></div>
+        </div>
+      </div>
+
+      <div class="glass p-6">
+        <h3 class="font-bold text-lg mb-4 grad-purple">⚡ Userbot (akun sendiri, prefix .)</h3>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.help</code><span class="text-purple-100/60">Lihat semua 300+ command</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.addproduk nama|harga|desc</code><span class="text-purple-100/60">Tambah produk shop</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.shop</code><span class="text-purple-100/60">Tampilkan katalog</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.addgrup [kota]</code><span class="text-purple-100/60">Daftar grup untuk sholat</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.setsholat &lt;kota&gt;</code><span class="text-purple-100/60">Set kota default sholat</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.sholat [kota]</code><span class="text-purple-100/60">Lihat jadwal sholat hari ini</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.carikota &lt;keyword&gt;</code><span class="text-purple-100/60">Cari ID kota (518 kota)</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.buildapk [app_name]</code><span class="text-purple-100/60">Trigger build Flutter</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.addgithub label|token|...</code><span class="text-purple-100/60">Daftar server GitHub</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.done produk,harga,bayar</code><span class="text-purple-100/60">Buat struk transaksi</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.masuk 50rb gaji</code><span class="text-purple-100/60">Catat pemasukan</span></div>
+          <div class="flex justify-between"><code class="font-mono text-purple-300">.saldo</code><span class="text-purple-100/60">Lihat saldo kas</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup" class="py-24 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Cara Setup</span></h2>
+    <p class="section-sub">5 langkah dari nol sampai bot jalan</p>
+
+    <div class="space-y-4">
+      <div class="glass p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-bold text-white flex-shrink-0">1</div>
+          <div>
+            <h4 class="font-bold mb-1">Siapkan API Telegram</h4>
+            <p class="text-sm text-purple-100/70">Buka <a href="https://my.telegram.org" target="_blank" rel="noopener" class="text-red-300 hover:underline">my.telegram.org</a> → login → "API development tools" → catat <code class="font-mono text-purple-300">api_id</code> & <code class="font-mono text-purple-300">api_hash</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-bold text-white flex-shrink-0">2</div>
+          <div>
+            <h4 class="font-bold mb-1">Buat Bot di @BotFather</h4>
+            <p class="text-sm text-purple-100/70">Chat <a href="https://t.me/BotFather" target="_blank" rel="noopener" class="text-red-300 hover:underline">@BotFather</a> → <code class="font-mono text-purple-300">/newbot</code> → ikuti instruksi → copy <code class="font-mono text-purple-300">BOT_TOKEN</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-bold text-white flex-shrink-0">3</div>
+          <div>
+            <h4 class="font-bold mb-1">Dapatkan ID Telegram kamu</h4>
+            <p class="text-sm text-purple-100/70">Chat <a href="https://t.me/userinfobot" target="_blank" rel="noopener" class="text-red-300 hover:underline">@userinfobot</a> → catat ID kamu (angka). Ini jadi <code class="font-mono text-purple-300">OWNER_IDS</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-bold text-white flex-shrink-0">4</div>
+          <div>
+            <h4 class="font-bold mb-1">Edit file <code class="font-mono text-purple-300">xia.js</code></h4>
+            <p class="text-sm text-purple-100/70 mb-2">Isi bagian yang perlu diubah (sumber utama konfigurasi):</p>
+            <div class="code-block">
+<pre>API_ID:     "12345678",
+API_HASH:   "abcdef123...",
+BOT_TOKEN:  "123456789:ABC...",
+OWNER_IDS:  "9252645438",   // ID kamu
+UBOT_BRAND: "UBOT XIA PREM",
+RICH_MESSAGES: "true",</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-bold text-white flex-shrink-0">5</div>
+          <div>
+            <h4 class="font-bold mb-1">Upload + Start</h4>
+            <p class="text-sm text-purple-100/70">Upload semua file ke panel Pterodactyl → jalankan <code class="font-mono text-purple-300">npm install</code> → <code class="font-mono text-purple-300">npm start</code>. Lihat console — harus muncul <code class="font-mono text-purple-300">⭐ [xia.js] config loaded</code> + <code class="font-mono text-purple-300">✨ Rich Message: AKTIF</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TROUBLESHOOT -->
+<section id="troubleshoot" class="py-24 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="section-divider"></div>
+    <h2 class="section-title"><span class="grad-pr">Troubleshooting</span></h2>
+    <p class="section-sub">Solusi untuk error yang paling sering muncul</p>
+
+    <div class="space-y-4">
+      <div class="glass p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="badge badge-red">KRITIS</span>
+          <h4 class="font-bold">/start tidak merespon sama sekali</h4>
+        </div>
+        <p class="text-sm text-purple-100/70 mb-2"><b class="text-red-300">Penyebab:</b> AUTH_KEY_DUPLICATED — token dipakai di 2+ tempat. Bot crash loop.</p>
+        <p class="text-sm text-purple-100/70"><b class="text-purple-300">Solusi:</b></p>
+        <ul class="text-sm text-purple-100/70 mt-1 space-y-1 list-disc list-inside">
+          <li>Stop semua instance lain yang pakai token sama</li>
+          <li>Hapus file <code class="font-mono text-purple-300">data/bot_session.txt</code> + <code class="font-mono text-purple-300">data/.auth_key_dup_marker</code></li>
+          <li>Atau revoke token di @BotFather → update <code class="font-mono text-purple-300">BOT_TOKEN</code> di <code class="font-mono text-purple-300">xia.js</code></li>
+          <li>Restart panel</li>
+        </ul>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="badge badge-purple">UMUM</span>
+          <h4 class="font-bold">Bot lambat / console penuh "chat not found"</h4>
+        </div>
+        <p class="text-sm text-purple-100/70"><b class="text-purple-300">Penyebab:</b> bot bukan ADMIN di channel WAJIB_JOIN_2.</p>
+        <p class="text-sm text-purple-100/70 mt-2"><b class="text-red-300">Solusi:</b> Jadikan bot admin di channel itu, ATAU set <code class="font-mono text-purple-300">WAJIB_JOIN_AKTIF: "false"</code> di <code class="font-mono text-purple-300">xia.js</code>.</p>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="badge badge-gold">INFO</span>
+          <h4 class="font-bold">Rich Message mati sendiri</h4>
+        </div>
+        <p class="text-sm text-purple-100/70">Bot otomatis matikan Rich Message 1 jam setelah 3× gagal beruntun. Tidak perlu panik — /start tetap jalan pakai tampilan lama. Paksa reset: ketik <code class="font-mono text-purple-300">/fixrich</code> di PV bot.</p>
+      </div>
+
+      <div class="glass p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="badge badge-red">NETWORK</span>
+          <h4 class="font-bold">TIMEOUT + disconnect dari 91.108.x.x</h4>
+        </div>
+        <p class="text-sm text-purple-100/70">Network panel ke Telegram tidak stabil. Bot otomatis retry 1× untuk error transien. Kalau tetap sering: pindah server yang network-nya lebih dekat ke Telegram.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER CTA -->
+<section class="py-24 px-6 relative">
+  <div class="orb w-96 h-96 bg-purple-700 bottom-0 left-1/2 -translate-x-1/2 opacity-30"></div>
+  <div class="max-w-4xl mx-auto text-center relative z-10">
+    <h2 class="font-display font-black text-4xl md:text-6xl mb-6">
+      <span class="grad-pr glow-purple">Siap Mulai?</span>
+    </h2>
+    <p class="text-xl text-purple-100/80 mb-10 max-w-2xl mx-auto">
+      Join bot sekarang, klaim role Premium, dan nikmati 300+ command dengan Rich Message di semua menu.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a href="https://t.me/ubotxiaprem?start=mainmenu" target="_blank" rel="noopener" class="btn-primary text-base animate-pulse-glow">
+        <span>🚀 Mulai Pakai Bot</span>
+      </a>
+      <a href="https://t.me/+07mSBETbBrs5NjI9" target="_blank" rel="noopener" class="btn-ghost text-base">
+        <span>👥 Join Grup Komunitas</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-12 px-6 border-t border-purple-500/20">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-red-500 flex items-center justify-center font-display font-black text-white text-lg">X</div>
+        <div>
+          <div class="font-display font-black grad-pr">UBOT XIA PREM</div>
+          <div class="text-xs text-purple-300/50">Premium Telegram Userbot Manager · 2026</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 text-sm text-purple-100/60">
+        <a href="https://t.me/ubotxiaprem" target="_blank" rel="noopener" class="hover:text-red-300 transition">Bot</a>
+        <a href="https://t.me/+07mSBETbBrs5NjI9" target="_blank" rel="noopener" class="hover:text-red-300 transition">Grup</a>
+        <a href="https://t.me/fanxisstore" target="_blank" rel="noopener" class="hover:text-red-300 transition">Channel</a>
+      </div>
+    </div>
+    <div class="text-center text-xs text-purple-300/40 mt-6">
+      Dibuat dengan <span class="text-red-400">♥</span> untuk komunitas UBOT XIA PREM · Rich Message everywhere
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach((el) => obs.observe(el));
+
+  // Nav shrink on scroll
+  const nav = document.querySelector('.nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.background = 'rgba(10, 0, 20, 0.92)';
+      nav.style.boxShadow = '0 8px 32px -8px rgba(124, 58, 237, 0.3)';
+    } else {
+      nav.style.background = 'rgba(10, 0, 20, 0.7)';
+      nav.style.boxShadow = 'none';
+    }
+  });
+</script>
+
+</body>
+</html>
